@@ -4,10 +4,10 @@ import apt.salvadorquispe.model.Telefono;
 import apt.salvadorquispe.repository.TelefonoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -15,54 +15,54 @@ public class TelefonoService {
     
     private final TelefonoRepository telefonoRepository;
     
-    public List<Telefono> obtenerTodos() {
+    public Flux<Telefono> obtenerTodos() {
         return telefonoRepository.findAll();
     }
     
-    public Optional<Telefono> obtenerPorId(String id) {
+    public Mono<Telefono> obtenerPorId(Long id) {
         return telefonoRepository.findById(id);
     }
     
-    public List<Telefono> buscarPorNombre(String nombre) {
+    public Flux<Telefono> buscarPorNombre(String nombre) {
         return telefonoRepository.findByNombreContainingIgnoreCase(nombre);
     }
     
-    public List<Telefono> obtenerActivos() {
+    public Flux<Telefono> obtenerActivos() {
         return telefonoRepository.findByActivo(true);
     }
     
-    public List<Telefono> obtenerPorMarca(String marca) {
+    public Flux<Telefono> obtenerPorMarca(String marca) {
         return telefonoRepository.findByMarca(marca);
     }
     
-    public List<Telefono> obtenerPorSistemaOperativo(String sistemaOperativo) {
+    public Flux<Telefono> obtenerPorSistemaOperativo(String sistemaOperativo) {
         return telefonoRepository.findBySistemaOperativo(sistemaOperativo);
     }
     
-    public List<Telefono> obtenerCon5g() {
+    public Flux<Telefono> obtenerCon5g() {
         return telefonoRepository.findByEs5g(true);
     }
     
-    public List<Telefono> obtenerPorRangoPrecio(Double precioMin, Double precioMax) {
+    public Flux<Telefono> obtenerPorRangoPrecio(Double precioMin, Double precioMax) {
         return telefonoRepository.findByPrecioBetween(precioMin, precioMax);
     }
     
-    public List<Telefono> obtenerPorRamMinima(Integer ramGb) {
+    public Flux<Telefono> obtenerPorRamMinima(Integer ramGb) {
         return telefonoRepository.findByRamGbGreaterThanEqual(ramGb);
     }
     
-    public List<Telefono> obtenerPorAlmacenamientoMinimo(Integer almacenamientoGb) {
+    public Flux<Telefono> obtenerPorAlmacenamientoMinimo(Integer almacenamientoGb) {
         return telefonoRepository.findByAlmacenamientoGbGreaterThanEqual(almacenamientoGb);
     }
     
-    public Telefono crear(Telefono telefono) {
+    public Mono<Telefono> crear(Telefono telefono) {
         telefono.setFechaCreacion(LocalDateTime.now());
         return telefonoRepository.save(telefono);
     }
     
-    public Telefono actualizar(String id, Telefono telefono) {
+    public Mono<Telefono> actualizar(Long id, Telefono telefono) {
         return telefonoRepository.findById(id)
-            .map(telefonoExistente -> {
+            .flatMap(telefonoExistente -> {
                 telefonoExistente.setNombre(telefono.getNombre());
                 telefonoExistente.setMarca(telefono.getMarca());
                 telefonoExistente.setModelo(telefono.getModelo());
@@ -81,20 +81,20 @@ public class TelefonoService {
                 telefonoExistente.setFechaActualizacion(LocalDateTime.now());
                 return telefonoRepository.save(telefonoExistente);
             })
-            .orElseThrow(() -> new RuntimeException("Teléfono no encontrado"));
+            .switchIfEmpty(Mono.error(new RuntimeException("Teléfono no encontrado")));
     }
     
-    public void eliminar(String id) {
-        telefonoRepository.deleteById(id);
+    public Mono<Void> eliminar(Long id) {
+        return telefonoRepository.deleteById(id);
     }
     
-    public void desactivar(String id) {
-        telefonoRepository.findById(id)
-            .map(telefono -> {
+    public Mono<Telefono> desactivar(Long id) {
+        return telefonoRepository.findById(id)
+            .flatMap(telefono -> {
                 telefono.setActivo(false);
                 telefono.setFechaActualizacion(LocalDateTime.now());
                 return telefonoRepository.save(telefono);
             })
-            .orElseThrow(() -> new RuntimeException("Teléfono no encontrado"));
+            .switchIfEmpty(Mono.error(new RuntimeException("Teléfono no encontrado")));
     }
 }

@@ -7,118 +7,106 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping("/telefonos")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
-@Tag(name = "Teléfonos", description = "API para gestión de teléfonos móviles")
+@Tag(name = "Teléfonos", description = "API reactiva para gestión de teléfonos móviles")
 public class TelefonoController {
     
     private final TelefonoService telefonoService;
     
     @GetMapping
     @Operation(summary = "Obtener todos los teléfonos")
-    public ResponseEntity<List<Telefono>> obtenerTodos() {
-        return ResponseEntity.ok(telefonoService.obtenerTodos());
+    public Flux<Telefono> obtenerTodos() {
+        return telefonoService.obtenerTodos();
     }
     
     @GetMapping("/{id}")
     @Operation(summary = "Obtener teléfono por ID")
-    public ResponseEntity<Telefono> obtenerPorId(@PathVariable String id) {
-        return telefonoService.obtenerPorId(id)
-            .map(ResponseEntity::ok)
-            .orElse(ResponseEntity.notFound().build());
+    public Mono<Telefono> obtenerPorId(@PathVariable Long id) {
+        return telefonoService.obtenerPorId(id);
     }
     
     @GetMapping("/buscar")
     @Operation(summary = "Buscar teléfonos por nombre")
-    public ResponseEntity<List<Telefono>> buscarPorNombre(@RequestParam String nombre) {
-        return ResponseEntity.ok(telefonoService.buscarPorNombre(nombre));
+    public Flux<Telefono> buscarPorNombre(@RequestParam String nombre) {
+        return telefonoService.buscarPorNombre(nombre);
     }
     
     @GetMapping("/activos")
     @Operation(summary = "Obtener teléfonos activos")
-    public ResponseEntity<List<Telefono>> obtenerActivos() {
-        return ResponseEntity.ok(telefonoService.obtenerActivos());
+    public Flux<Telefono> obtenerActivos() {
+        return telefonoService.obtenerActivos();
     }
     
     @GetMapping("/marca/{marca}")
     @Operation(summary = "Obtener teléfonos por marca")
-    public ResponseEntity<List<Telefono>> obtenerPorMarca(@PathVariable String marca) {
-        return ResponseEntity.ok(telefonoService.obtenerPorMarca(marca));
+    public Flux<Telefono> obtenerPorMarca(@PathVariable String marca) {
+        return telefonoService.obtenerPorMarca(marca);
     }
     
     @GetMapping("/sistema/{sistemaOperativo}")
     @Operation(summary = "Obtener teléfonos por sistema operativo")
-    public ResponseEntity<List<Telefono>> obtenerPorSistemaOperativo(@PathVariable String sistemaOperativo) {
-        return ResponseEntity.ok(telefonoService.obtenerPorSistemaOperativo(sistemaOperativo));
+    public Flux<Telefono> obtenerPorSistemaOperativo(@PathVariable String sistemaOperativo) {
+        return telefonoService.obtenerPorSistemaOperativo(sistemaOperativo);
     }
     
     @GetMapping("/5g")
     @Operation(summary = "Obtener teléfonos con 5G")
-    public ResponseEntity<List<Telefono>> obtenerCon5g() {
-        return ResponseEntity.ok(telefonoService.obtenerCon5g());
+    public Flux<Telefono> obtenerCon5g() {
+        return telefonoService.obtenerCon5g();
     }
     
     @GetMapping("/precio")
     @Operation(summary = "Obtener teléfonos por rango de precio")
-    public ResponseEntity<List<Telefono>> obtenerPorRangoPrecio(
+    public Flux<Telefono> obtenerPorRangoPrecio(
             @RequestParam Double min,
             @RequestParam Double max) {
-        return ResponseEntity.ok(telefonoService.obtenerPorRangoPrecio(min, max));
+        return telefonoService.obtenerPorRangoPrecio(min, max);
     }
     
     @GetMapping("/ram/{ramGb}")
     @Operation(summary = "Obtener teléfonos con RAM mínima")
-    public ResponseEntity<List<Telefono>> obtenerPorRamMinima(@PathVariable Integer ramGb) {
-        return ResponseEntity.ok(telefonoService.obtenerPorRamMinima(ramGb));
+    public Flux<Telefono> obtenerPorRamMinima(@PathVariable Integer ramGb) {
+        return telefonoService.obtenerPorRamMinima(ramGb);
     }
     
     @GetMapping("/almacenamiento/{almacenamientoGb}")
     @Operation(summary = "Obtener teléfonos con almacenamiento mínimo")
-    public ResponseEntity<List<Telefono>> obtenerPorAlmacenamientoMinimo(@PathVariable Integer almacenamientoGb) {
-        return ResponseEntity.ok(telefonoService.obtenerPorAlmacenamientoMinimo(almacenamientoGb));
+    public Flux<Telefono> obtenerPorAlmacenamientoMinimo(@PathVariable Integer almacenamientoGb) {
+        return telefonoService.obtenerPorAlmacenamientoMinimo(almacenamientoGb);
     }
     
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Crear nuevo teléfono")
-    public ResponseEntity<Telefono> crear(@Valid @RequestBody Telefono telefono) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-            .body(telefonoService.crear(telefono));
+    public Mono<Telefono> crear(@Valid @RequestBody Telefono telefono) {
+        return telefonoService.crear(telefono);
     }
     
     @PutMapping("/{id}")
     @Operation(summary = "Actualizar teléfono")
-    public ResponseEntity<Telefono> actualizar(
-            @PathVariable String id,
+    public Mono<Telefono> actualizar(
+            @PathVariable Long id,
             @Valid @RequestBody Telefono telefono) {
-        try {
-            return ResponseEntity.ok(telefonoService.actualizar(id, telefono));
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+        return telefonoService.actualizar(id, telefono);
     }
     
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Eliminar teléfono")
-    public ResponseEntity<Void> eliminar(@PathVariable String id) {
-        telefonoService.eliminar(id);
-        return ResponseEntity.noContent().build();
+    public Mono<Void> eliminar(@PathVariable Long id) {
+        return telefonoService.eliminar(id);
     }
     
     @PatchMapping("/{id}/desactivar")
     @Operation(summary = "Desactivar teléfono")
-    public ResponseEntity<Void> desactivar(@PathVariable String id) {
-        try {
-            telefonoService.desactivar(id);
-            return ResponseEntity.noContent().build();
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+    public Mono<Telefono> desactivar(@PathVariable Long id) {
+        return telefonoService.desactivar(id);
     }
 }

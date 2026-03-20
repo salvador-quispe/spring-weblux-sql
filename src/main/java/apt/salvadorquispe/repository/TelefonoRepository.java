@@ -1,27 +1,31 @@
 package apt.salvadorquispe.repository;
 
 import apt.salvadorquispe.model.Telefono;
-import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.r2dbc.repository.Query;
+import org.springframework.data.repository.reactive.ReactiveCrudRepository;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
+import reactor.core.publisher.Flux;
 
 @Repository
-public interface TelefonoRepository extends MongoRepository<Telefono, String> {
+public interface TelefonoRepository extends ReactiveCrudRepository<Telefono, Long> {
     
-    List<Telefono> findByActivo(Boolean activo);
+    Flux<Telefono> findByActivo(Boolean activo);
     
-    List<Telefono> findByMarca(String marca);
+    Flux<Telefono> findByMarca(String marca);
     
-    List<Telefono> findByNombreContainingIgnoreCase(String nombre);
+    @Query("SELECT * FROM telefonos WHERE LOWER(nombre) LIKE LOWER(CONCAT('%', :nombre, '%'))")
+    Flux<Telefono> findByNombreContainingIgnoreCase(String nombre);
     
-    List<Telefono> findBySistemaOperativo(String sistemaOperativo);
+    Flux<Telefono> findBySistemaOperativo(String sistemaOperativo);
     
-    List<Telefono> findByEs5g(Boolean es5g);
+    Flux<Telefono> findByEs5g(Boolean es5g);
     
-    List<Telefono> findByPrecioBetween(Double precioMin, Double precioMax);
+    @Query("SELECT * FROM telefonos WHERE precio BETWEEN :precioMin AND :precioMax")
+    Flux<Telefono> findByPrecioBetween(Double precioMin, Double precioMax);
     
-    List<Telefono> findByRamGbGreaterThanEqual(Integer ramGb);
+    @Query("SELECT * FROM telefonos WHERE ram_gb >= :ramGb")
+    Flux<Telefono> findByRamGbGreaterThanEqual(Integer ramGb);
     
-    List<Telefono> findByAlmacenamientoGbGreaterThanEqual(Integer almacenamientoGb);
+    @Query("SELECT * FROM telefonos WHERE almacenamiento_gb >= :almacenamientoGb")
+    Flux<Telefono> findByAlmacenamientoGbGreaterThanEqual(Integer almacenamientoGb);
 }
